@@ -138,7 +138,7 @@ Avoid issuing long-lived credentials such as AWS Access Keys or GitHub PATs. Ins
 * **For CI/CD**: Use OpenID Connect.
 * **For server-side use**: Assign IAM roles directly to resources.
 
-The only exception is a 1Password service account for CI jobs that have no OIDC path, under §6 of the [1Password Usage Policy](/1password-usage).
+The only exception is a 1Password service account for CI jobs that have no OIDC path, under §7 of the [1Password Usage Policy](/1password-usage).
 
 ### 3. Prohibition on Committing Credentials
 
@@ -150,14 +150,14 @@ Share credentials only through 1Password, as described in §4 of the [1Password 
 
 ### 5. No Use of External CI/CD Integrations
 
-Use of third-party CI/CD tools with private repositories is not permitted.
+Use of third-party CI/CD tools with private repositories is not permitted. The only exception is 1Password's official GitHub Action or `op` CLI, pinned to a full commit SHA or a verified version, under §7 of the [1Password Usage Policy](/1password-usage).
 
 ### 6. No Sharing of Screenshots Containing Personal Data
 
 Do not share screenshots containing personal data in GitHub issues, pull requests, or public channels. If necessary, apply appropriate masking.
 
 ### 7. Regular Access Review  
-  Review user access rights on a quarterly basis and remove unnecessary permissions. This includes 1Password vault members, guests, service accounts and break-glass envelopes.
+  Review user access rights on a quarterly basis and remove unnecessary permissions. This includes 1Password vault members, guests, service accounts, SSH keys and break-glass envelopes.
 
 Security Measures for Workloads
 -----------------------------
