@@ -4,7 +4,7 @@ section: "Policies"
 parent: "security-policy"
 nav_label: "1Password"
 sort: 850
-visibility: internal
+visibility: public
 ---
 
 # 1Password Usage Policy
@@ -26,7 +26,7 @@ We use the **1Password Teams Starter Pack**: a flat price for up to 10 people, w
 - Shared team logins we cannot avoid, such as a client's CMS admin.
 - Local development secrets: API keys for development and test, `.env` values, sandbox credentials.
 - One-time-code (TOTP) seeds and recovery codes for ordinary work accounts. Admin accounts are different (see §8).
-- Your own SSH key, created in 1Password and kept in your Private vault (§6).
+- Your own SSH key, created in or imported into 1Password and kept in your Private vault (§6).
 
 **Does not belong in 1Password:**
 - Production runtime secrets. These stay in the platform's secret store, such as AWS Secrets Manager or SSM Parameter Store, under Application Security §3-12.
@@ -40,7 +40,7 @@ We use the **1Password Teams Starter Pack**: a flat price for up to 10 people, w
 - **Exactly two Owners, who are also the administrators.** Two people hold both the Owner and Administrator roles, so the account never depends on one person, and either one can recover the other's account. Who they are is recorded internally, not in this handbook. Nobody else is given these roles without the change being agreed and recorded.
 - **One shared vault per project or client.** Access follows least privilege (Access Control §5-3): only the people working on it.
 - **Company credentials go in shared vaults, never in a Private vault.** That way they can be handed over, and removed when someone leaves.
-- **Vault names should not reveal client names** when the vault list is likely to be screen-shared or screenshotted (Security Policy, devices §5 and §11). Use the project's internal code name.
+- **Vault names should not reveal client names** when the vault list is likely to be screen-shared or screenshotted (Security Policy, devices §5 and §10). Use the project's internal code name.
 - **External collaborators join as guests.** A guest sees only the one vault they need. The Starter Pack allows up to 5 guests.
 - **An Admin vault, for the Owners only.** It holds account-level records: the break-glass register (§9), the list of service accounts with their expiry dates (§7), and billing details. Nobody else is added to it.
 - **Service-account vaults are separate** (§7). A vault that a service account can read holds only that job's secrets, and people do not use it day to day.
@@ -48,7 +48,7 @@ We use the **1Password Teams Starter Pack**: a flat price for up to 10 people, w
 ## 4. Sharing credentials
 
 - Share a credential by putting it in the right shared vault, or with 1Password's share link, limited to the recipient's email and set to expire (one day or less, or one view, where possible).
-- **Never paste a secret into Slack, email, GitHub, Google Docs or a ticket.** That includes DMs. A message can point to the 1Password item; it never holds the value. This replaces Security Policy, accounts §4.
+- **Never paste a secret into Slack, email, GitHub, Google Docs or a ticket.** That includes DMs. A message can point to the 1Password item; it never holds the value. See also Security Policy, accounts §4.
 - Secrets already sitting in chat must be moved into 1Password and **rotated**, because the old message is still readable.
 
 ## 5. Local development
@@ -60,7 +60,7 @@ We use the **1Password Teams Starter Pack**: a flat price for up to 10 people, w
 
 ## 6. SSH keys and server access
 
-- **Create SSH keys in 1Password and use its SSH agent.** One Ed25519 key per person, generated in 1Password. The private key never sits on disk as a file, and every use needs your approval (Touch ID or your password). Move existing keys from `~/.ssh` into 1Password, or replace them with new ones.
+- **Keep SSH keys in 1Password and use its SSH agent.** One key per person, Ed25519 preferred. Generate a new key in 1Password, or import an existing one into an SSH Key item; you don't have to regenerate a key that is already in use. Once imported, delete the private key file from `~/.ssh` (and any other copies), so the private key never sits on disk as a file. Every use needs your approval (Touch ID or your password). Replace older RSA keys shorter than 3072 bits instead of importing them.
 - **Never share an SSH key.** A personal key stays in its owner's Private vault and is never copied or exported to another person or machine. A shared key makes every login look the same, so nobody can tell who did what (Access Control §5-5), and removing one person means replacing the key everywhere.
 - **Production access uses each person's own identity.** Where the platform supports it, use access tied to your AWS login, with MFA and no stored key: AWS Systems Manager Session Manager, EC2 Instance Connect, or Lightsail's browser-based SSH (Access Control §5-3). Otherwise, add each person's own public key to the server, never one shared key.
 - **Sign Git commits with your SSH key** through 1Password, so a signed commit proves who made it.
@@ -73,12 +73,12 @@ We use the **1Password Teams Starter Pack**: a flat price for up to 10 people, w
 
 **The exception: a 1Password service account, only where there is no OIDC path.** Some targets, such as the website CMS, cannot accept an OIDC identity, so CI has to hold *some* credential. In that case, a 1Password service account is allowed, because it is narrower, expires, and is easier to rotate and audit than pasting the target's own key into CI. A service-account token is still a long-lived secret, so every use is a recorded exception with all of these controls:
 
-1. **Record it first.** Add an entry to the project's risk register (Supply Chain & Risk §4-2): what the job needs, why there is no OIDC path, who signed off, and a re-evaluation date no more than 6 months away. If the target later supports OIDC, move to OIDC and delete the service account.
+1. **Record it first.** Add an entry to the project's risk register (Supply Chain & Risk §4-2): what the job needs, why there is no OIDC path, who signed off, and a re-evaluation date no more than 6 months away. If the target, or 1Password on our plan, later supports OIDC (1Password's Workload Identity for GitHub Actions is in preview), move to OIDC and delete the service account.
 2. **One service account per job.** Name it after the job and repository it serves, such as `ci-website-cms`. Never share one across projects.
 3. **One dedicated vault, read-only.** The service account gets `read_items` on a single vault holding only the secrets that job needs. No write or share permission, and never access to a team's everyday vault.
 4. **The token expires.** Create it with an expiry (`--expires-in`) of 90 days or less, and rotate it before then. Also rotate it immediately when anyone who could see the CI secrets leaves the project.
 5. **The token lives only in the CI secret store.** Scope it to the one repository and to a protected deployment environment, so that only protected branches can use it. It must never be available to pull requests from forks.
-6. **Pin the tooling.** Load secrets with 1Password's official GitHub Action pinned to a full commit SHA, never a version tag or branch, or with the `op` CLI at a pinned version whose checksum is verified (Supply Chain & Risk §3-4). This is the only carve-out from Security Policy, accounts §5: 1Password's official action or CLI, pinned this way, may run in our CI. No other third-party CI/CD tool may.
+6. **Pin the tooling.** Load secrets with 1Password's official GitHub Action pinned to a full commit SHA, never a version tag or branch, **with its `version` input set to an exact CLI version and `verify-signature` left on**, or with the `op` CLI at a pinned version whose checksum is verified (Supply Chain & Risk §3-4). This is the only carve-out from Security Policy, accounts §5: 1Password's official action or CLI, pinned this way, may run in our CI. No other third-party CI/CD tool may.
 7. **Never expose values.** Keep log masking on. Never `echo` a secret, write it to an artifact, or pass it to a step that doesn't need it.
 8. **Leaks are incidents.** If the token is exposed, revoke it in 1Password at once, then follow §11.
 
@@ -122,8 +122,8 @@ Every account in an envelope also has a sign-in alert turned on, for example an 
 ## 10. Joining, leaving and reviews
 
 - **Joining:** an admin invites the person and adds them only to the vaults they need. This becomes part of on-boarding §1-2.
-- **Leaving a project or the company:** remove access the same day, and rotate every shared credential they could see, including service-account tokens for that project (§7). Remove their SSH public keys from GitHub and from every server (§6). This follows Security Policy, devices §6.
-- **Quarterly:** review vault membership, guests, service accounts and their expiry dates, SSH keys on GitHub and on servers, and the break-glass envelopes (§9), along with the other access reviews (Security Policy, accounts §7).
+- **Leaving a project or the company:** remove access the same day, and rotate every shared credential they could see, including service-account tokens for that project (§7). Remove their SSH public keys from every server (§6), and remove their GitHub organisation and repository access along with any deploy keys they added. Keys on a personal GitHub account belong to that person and are not ours to remove. This follows Security Policy, devices §6.
+- **Quarterly:** review vault membership, guests, service accounts and their expiry dates, SSH keys on servers and deploy keys on GitHub, and the break-glass envelopes (§9), along with the other access reviews (Security Policy, accounts §7).
 
 ## 11. If a secret leaks
 

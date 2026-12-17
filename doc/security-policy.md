@@ -150,7 +150,7 @@ Share credentials only through 1Password, as described in §4 of the [1Password 
 
 ### 5. No Use of External CI/CD Integrations
 
-Use of third-party CI/CD tools with private repositories is not permitted. The only exception is 1Password's official GitHub Action or `op` CLI, pinned to a full commit SHA or a verified version, under §7 of the [1Password Usage Policy](/1password-usage).
+Use of third-party CI/CD tools with private repositories is not permitted. The only exception is 1Password's official GitHub Action or `op` CLI, pinned to a full commit SHA with an exact CLI version, or the `op` CLI at a verified, pinned version, under §7 of the [1Password Usage Policy](/1password-usage).
 
 ### 6. No Sharing of Screenshots Containing Personal Data
 
