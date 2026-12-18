@@ -113,7 +113,7 @@ Devices must be configured to allow remote wiping in case of loss or theft.
 
 ### 14. Use of Password Managers
 
-All employees must use Google Password Manager to securely manage and store their passwords, and to prevent password reuse.
+All employees must use 1Password to securely manage and store their passwords, and to prevent password reuse, as described in the [1Password Usage Policy](/1password-usage).
 
 Security Measures for Accounts
 -----------------------------
@@ -138,24 +138,26 @@ Avoid issuing long-lived credentials such as AWS Access Keys or GitHub PATs. Ins
 * **For CI/CD**: Use OpenID Connect.
 * **For server-side use**: Assign IAM roles directly to resources.
 
+The only exception is a 1Password service account for CI jobs that have no OIDC path, under §7 of the [1Password Usage Policy](/1password-usage).
+
 ### 3. Prohibition on Committing Credentials
 
 Never commit API keys or other credentials to repositories. If credentials are committed, they must be revoked immediately.
 
-### 4. Share Credentials via Direct Message Only
+### 4. Share Credentials Only Through 1Password
 
-Do not share sensitive information in public or group channels. Send via DM and delete after confirmation of receipt.
+Share credentials only through 1Password, as described in §4 of the [1Password Usage Policy](/1password-usage). Never paste a secret into Slack, email, GitHub, Google Docs or a ticket, including DMs.
 
 ### 5. No Use of External CI/CD Integrations
 
-Use of third-party CI/CD tools with private repositories is not permitted.
+Use of third-party CI/CD tools with private repositories is not permitted. The only exception is 1Password's official GitHub Action or `op` CLI, pinned to a full commit SHA with an exact CLI version, or the `op` CLI at a verified, pinned version, under §7 of the [1Password Usage Policy](/1password-usage).
 
 ### 6. No Sharing of Screenshots Containing Personal Data
 
 Do not share screenshots containing personal data in GitHub issues, pull requests, or public channels. If necessary, apply appropriate masking.
 
 ### 7. Regular Access Review  
-  Review user access rights on a quarterly basis and remove unnecessary permissions.
+  Review user access rights on a quarterly basis and remove unnecessary permissions. This includes 1Password vault members, guests, service accounts, SSH keys and break-glass envelopes.
 
 Security Measures for Workloads
 -----------------------------
